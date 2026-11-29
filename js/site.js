@@ -41,6 +41,18 @@
     document.body.appendChild(wa);
   }
 
+  // ElevenLabs voice assistant (bottom-right on every page)
+  if (cfg.voiceAgentId && !document.querySelector("elevenlabs-convai")) {
+    var agent = document.createElement("elevenlabs-convai");
+    agent.setAttribute("agent-id", cfg.voiceAgentId);
+    document.body.appendChild(agent);
+    document.body.classList.add("has-voice-agent");
+    var s11 = document.createElement("script");
+    s11.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
+    s11.async = true;
+    document.body.appendChild(s11);
+  }
+
   // Business details from js/config.js
   var REMIND = { brokerageName: "Brokerage name", registeredTitle: "Registered title" };
   document.querySelectorAll("[data-config]").forEach(function (el) {

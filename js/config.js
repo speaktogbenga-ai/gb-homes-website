@@ -20,6 +20,11 @@ window.GB_CONFIG = {
   // Contact page and footer. Leave "" to hide them all.
   whatsapp: "14372352788",
   whatsappMessage: "Hi Gbenga, I found you on gbluxuryhomes.ca and I'd like to chat about buying a home.",
+  // Voice assistant (ElevenLabs): the agent ID from your ElevenLabs agent page
+  // (the part of the link that starts with "agent_"). Shows a "talk to us"
+  // voice/chat button in the bottom-right corner of every page; the WhatsApp
+  // button moves to the bottom-left so they don't overlap. Leave "" to hide it.
+  voiceAgentId: "agent_6301m8k0kvfxf2s9psb4h47rz0re",
   serviceArea: "Toronto, the GTA & Durham Region",
 
   // Email alerts: every contact-form enquiry and home value request is emailed
