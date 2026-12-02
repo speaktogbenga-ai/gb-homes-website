@@ -42,6 +42,13 @@ window.GB_CONFIG = {
   // It shows a booking calendar on the Contact page. Leave "" to hide it.
   bookingUrl: "https://calendly.com/realtorgbh/30min",
 
+  // Optional: full MLS® home search from an IDX provider. If your provider gives
+  // you a search page link meant to be shown inside another site (an "iframe"
+  // link), paste it here and a "Search all homes" section appears on the
+  // Listings page. Leave "" to hide it. Your own MLS® listings are synced
+  // separately: see docs/MLS-SETUP.md.
+  mlsSearchUrl: "",
+
   // Supabase (database for leads and listings). From your Supabase project:
   // Project Settings → API Keys → the "Publishable key" (or legacy "anon public" key).
   // The publishable key is safe to publish; NEVER paste a secret / service_role key here.

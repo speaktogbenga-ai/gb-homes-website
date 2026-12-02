@@ -2,7 +2,51 @@
 (function () {
   "use strict";
   var F = window.GBFinance;
-  var LISTINGS = window.GB_LISTINGS || [];
+  var MLS = (window.GB_MLS && window.GB_MLS.listings) || [];
+  var LISTINGS = withMls(window.GB_LISTINGS || []);
+
+  // ----- MLS® listings (js/mls-listings.js, filled in by tools/sync_mls.py) -----
+  // Your own listings (listings-data.js or Supabase) come first. An MLS listing
+  // with the same MLS® number is folded into yours: your words stay, and the
+  // MLS fills any blanks (price, photos, beds...) and adds the credit line.
+  function withMls(own) {
+    if (!MLS.length) return own;
+    var byNum = {};
+    MLS.forEach(function (m) { if (m.mlsNumber) byNum[String(m.mlsNumber).toUpperCase()] = m; });
+    var used = {};
+    var merged = own.map(function (l) {
+      var m = l.mlsNumber && byNum[String(l.mlsNumber).toUpperCase()];
+      if (!m) return l;
+      used[m.id] = true;
+      var out = {};
+      Object.keys(m).forEach(function (k) { out[k] = m[k]; });
+      Object.keys(l).forEach(function (k) {
+        var v = l[k];
+        if (v !== null && v !== "" && !(Array.isArray(v) && !v.length)) out[k] = v;
+      });
+      return out;
+    });
+    return merged.concat(MLS.filter(function (m) { return !used[m.id]; }));
+  }
+  function isMls(l) { return !!(l.realtorUrl || l.listingOffice || l.source === "mls"); }
+  function credit(l) {
+    if (!l.listingOffice) return "";
+    return '<p class="listing-credit">Listed by ' + esc(l.listingOffice) + "</p>";
+  }
+  function poweredBy() {
+    return '<a class="powered-realtor" href="https://www.realtor.ca/" target="_blank" rel="noopener">Powered by REALTOR.ca</a>';
+  }
+  function mlsNote() {
+    var when = window.GB_MLS && window.GB_MLS.syncedAt ? new Date(window.GB_MLS.syncedAt) : null;
+    return (
+      '<p class="mls-note">' + poweredBy() + " " +
+      "Some listings on this page come from the MLS® System through CREA’s DDF® and may be listed by other brokerages. " +
+      (when && !isNaN(when) ? "Last updated " + esc(when.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })) + ". " : "") +
+      "The trademarks REALTOR®, REALTORS® and the REALTOR® logo are controlled by The Canadian Real Estate Association (CREA) and identify real estate professionals who are members of CREA. " +
+      "The trademarks MLS®, Multiple Listing Service® and the associated logos are owned by CREA and identify the quality of services provided by real estate professionals who are members of CREA. " +
+      "The trademark DDF® is owned by CREA and identifies CREA’s Data Distribution Facility (DDF®). Information is deemed reliable but not guaranteed.</p>"
+    );
+  }
 
   var ICON = {
     bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>',
@@ -52,6 +96,7 @@
           '<div class="listing-title">' + esc(l.title) + "</div>" +
           '<div class="muted small">' + esc(place(l)) + "</div>" +
           estPayment(l) +
+          credit(l) +
           '<div class="listing-meta">' + meta(l) + "</div>" +
           '<div class="listing-actions">' +
             '<button class="btn btn--ink btn--sm" type="button" data-open="' + esc(l.id) + '">View details</button>' +
@@ -75,6 +120,9 @@
 
   function render(container, list, withComingSoon) {
     container.innerHTML = list.map(card).join("") + (withComingSoon ? comingSoonCard() : "");
+    var note = container.parentNode && container.parentNode.querySelector(":scope > .mls-note");
+    if (note) note.remove();
+    if (list.some(isMls)) container.insertAdjacentHTML("afterend", mlsNote());
     container.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("is-visible"); });
   }
 
@@ -96,6 +144,11 @@
     if (l.sqft) facts.push(["Size", l.sqft + " sq ft"]);
     facts.push(["Type", l.type]);
     if (l.mlsNumber) facts.push(["MLS®", l.mlsNumber]);
+    if (l.listingOffice) facts.push(["Listing brokerage", l.listingOffice]);
+    if (l.listingAgent) facts.push(["Listing agent", l.listingAgent + (l.listingAgentTitle ? ", " + l.listingAgentTitle : "")]);
+    var mlsLinks = isMls(l) && l.realtorUrl
+      ? '<a class="btn btn--ghost btn--sm" href="' + esc(l.realtorUrl) + '" target="_blank" rel="noopener">View on REALTOR.ca</a>'
+      : "";
 
     var calcLink = l.price ? '<a class="btn btn--ghost btn--sm" href="mortgage-calculator.html?price=' + l.price + '">Calculate payment</a>' : "";
     dialog.innerHTML =
@@ -114,8 +167,9 @@
           "</tbody></table>" +
           (l.goodFor && l.goodFor.length ? '<p class="small muted">Good for: ' + l.goodFor.map(esc).join(" · ") + "</p>" : "") +
           '<div class="btn-row">' +
-            '<a class="btn btn--red btn--sm" href="contact.html?listing=' + encodeURIComponent(l.id) + '">Book a showing</a>' + calcLink +
+            '<a class="btn btn--red btn--sm" href="contact.html?listing=' + encodeURIComponent(l.id) + '">Book a showing</a>' + calcLink + mlsLinks +
           "</div>" +
+          (isMls(l) ? '<p class="small muted" style="margin-top:14px">' + poweredBy() + "</p>" : "") +
         "</div>" +
       "</div>";
     dialog.querySelector(".dialog-close").addEventListener("click", function () { dialog.close(); });
@@ -174,6 +228,14 @@
     }
   }
 
+  // ----- Optional full MLS® search (an IDX provider's search page) -----
+  var searchBox = document.getElementById("mls-search");
+  var searchUrl = window.GB_CONFIG && window.GB_CONFIG.mlsSearchUrl;
+  if (searchBox && searchUrl && /^https:\/\//.test(searchUrl)) {
+    searchBox.querySelector("iframe").src = searchUrl;
+    searchBox.hidden = false;
+  }
+
   renderAll();
   var hash = grid && location.hash.slice(1);
   var opened = false;
@@ -192,6 +254,7 @@
           summary: r.summary || "", highlights: r.highlights || []
         };
       });
+      LISTINGS = withMls(LISTINGS);
       window.GB_LISTINGS = LISTINGS;
       renderAll();
       if (hash && !opened && LISTINGS.some(function (l) { return l.id === hash; })) openDetail(hash);

@@ -36,6 +36,10 @@ Open **`js/listings-data.js`**. Each listing is one block; copy a block to add a
 
 The Pickering semi-detached listing is already in there; add its price, address, bathrooms, parking and photos.
 
+## MLS® listings
+
+The Listings page can pull listings straight from the MLS® through CREA's free DDF® feed. A GitHub Action (`.github/workflows/sync-mls.yml`) runs `tools/sync_mls.py` every 6 hours and saves them to `js/mls-listings.js`. It does nothing until the `DDF_CLIENT_ID` and `DDF_CLIENT_SECRET` secrets are added. Plain-English setup: [docs/MLS-SETUP.md](docs/MLS-SETUP.md).
+
 ## Brand
 
 - Logo files in `assets/brand/` were made from the GB Homes logo PDF: a horizontal version for the header, a white version for dark backgrounds, the stacked original, and the GB mark (used as the browser icon).
