@@ -344,6 +344,11 @@ details.disclosure > .disclosure-body { padding: 0 18px 18px; }
 .listing-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .listing-meta svg { width: 18px; height: 18px; color: var(--muted); }
 .listing-actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.listing-credit { font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
+.mls-note { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 28px 0 0; max-width: 900px; }
+.powered-realtor { display: inline-block; font-weight: 600; font-size: 0.78rem; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; margin-right: 6px; text-decoration: none; }
+.powered-realtor:hover { border-color: var(--ink); }
+.mls-search-frame { width: 100%; min-height: 900px; border: 0; border-radius: 14px; background: #fff; box-shadow: var(--shadow, 0 10px 30px rgba(0,0,0,.08)); }
 
 .coming-card {
   border: 2px dashed #d6d2cc; background: var(--cream); box-shadow: none; display: flex; flex-direction: column;

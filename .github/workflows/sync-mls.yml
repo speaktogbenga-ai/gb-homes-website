@@ -1,0 +1,43 @@
+# Copies listings from the MLS® (CREA DDF®) into the website every 6 hours.
+# Turn it on by adding the DDF_CLIENT_ID and DDF_CLIENT_SECRET secrets
+# (Settings → Secrets and variables → Actions). See docs/MLS-SETUP.md.
+name: Sync MLS listings
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mls
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download listings from the MLS
+        env:
+          DDF_CLIENT_ID: ${{ secrets.DDF_CLIENT_ID }}
+          DDF_CLIENT_SECRET: ${{ secrets.DDF_CLIENT_SECRET }}
+          MLS_FILTER: ${{ vars.MLS_FILTER }}
+          MLS_MAX: ${{ vars.MLS_MAX }}
+        run: python3 tools/sync_mls.py
+      - name: Publish any changes
+        run: |
+          if git diff --quiet -- js/mls-listings.js; then
+            echo "No listing changes."
+            exit 0
+          fi
+          git config user.name "GB Homes MLS sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/mls-listings.js
+          git commit -m "Update MLS listings"
+          git push

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=voice20261129">
+<link rel="stylesheet" href="css/styles.css?v=mls20261202">
 <script>(function(d){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion");setTimeout(function(){d.classList.remove("motion")},2500)}}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
@@ -69,6 +69,15 @@
     </form>
     <p class="muted small" aria-live="polite"><span id="listings-count"></span></p>
     <div class="grid grid-3" id="listings-grid"></div>
+  </div>
+</section>
+
+<section class="section" id="mls-search" hidden>
+  <div class="wrap">
+    <span class="eyebrow">Search the MLS®</span>
+    <h2>Search every home for sale</h2>
+    <p class="lead">Browse all MLS® listings across the GTA and Durham Region. Found one you like? Book a showing and I’ll set it up, whoever the listing brokerage is.</p>
+    <iframe class="mls-search-frame" title="MLS® home search" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
 </section>
 
@@ -133,12 +142,13 @@
 </footer>
 <script src="js/vendor/gsap.min.js?v=3.13.0"></script>
 <script src="js/vendor/ScrollTrigger.min.js?v=3.13.0"></script>
-<script src="js/config.js?v=voice20261129"></script>
+<script src="js/config.js?v=mls20261202"></script>
 <script src="js/supabase.js?v=voice20261129"></script>
 <script src="js/site.js?v=voice20261129"></script>
 <script src="js/finance.js?v=voice20261129"></script>
 <script src="js/listings-data.js?v=voice20261129"></script>
-<script src="js/listings.js?v=voice20261129"></script>
+<script src="js/mls-listings.js?v=mls20261202"></script>
+<script src="js/listings.js?v=mls20261202"></script>
 <script src="js/reviews-data.js?v=voice20261129"></script>
 <script src="js/reviews.js?v=voice20261129"></script>
 <script src="js/motion.js?v=voice20261129"></script>
